@@ -1,0 +1,8 @@
+root = true
+
+[*.cs]
+# System系のusingを一番上に配置する
+dotnet_sort_system_directives_first = true
+
+# usingのグループ間に空行を入れるかどうか（お好みで true / false）
+dotnet_separate_import_directive_groups = false

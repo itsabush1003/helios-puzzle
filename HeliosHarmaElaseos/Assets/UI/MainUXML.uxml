@@ -1,0 +1,24 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="BackgroundRoot" picking-mode="Position" style="flex-grow: 1; width: 100%; height: 100%;">
+        <ui:VisualElement name="BackgroundTop" style="flex-grow: initial; width: 100%; height: 15%; align-content: stretch; background-color: rgb(255, 255, 255); background-image: url(&quot;project://database/Assets/UI/Background.png?fileID=2800000&amp;guid=a73bf73b2090d475b918dd7d194707c6&amp;type=3#Background&quot;); justify-content: space-between; flex-direction: row; align-self: flex-start; flex-wrap: nowrap;">
+            <ui:VisualElement name="TurnCount" data-source-type="" picking-mode="Ignore" style="flex-grow: 1; justify-content: flex-start; align-content: flex-start; align-self: flex-start; align-items: center; background-color: rgba(255, 255, 255, 0.188); flex-direction: column; flex-wrap: nowrap; flex-shrink: 0; height: 100%; max-height: 100%;">
+                <ui:Label text="ターン" name="CountLabel" style="align-self: center; font-size: 16px; padding-bottom: 0; margin-bottom: 0; margin-left: 0; padding-top: 4px; padding-left: 2px; -unity-text-align: upper-center; margin-top: 0; margin-right: 0;"/>
+                <ui:Label text="0" name="CountNum" style="justify-content: flex-start; align-content: center; align-self: center; margin-bottom: 0; margin-left: 0; font-size: 24px; -unity-text-align: middle-center; margin-top: 0; padding-top: 0; padding-left: 2px; align-items: center; flex-shrink: 2; margin-right: 0;"/>
+            </ui:VisualElement>
+            <ui:VisualElement style="flex-grow: 0; flex-direction: row; justify-content: flex-end; align-content: flex-end; align-self: center; -unity-text-align: upper-right; background-position-x: right 0; right: auto; flex-shrink: 1; align-items: flex-end; background-position-y: top 0;">
+                <ui:Image name="LogoImage" source="project://database/Assets/%E3%83%98%E3%83%AA%E3%82%AA%E3%82%B9%E3%83%AD%E3%82%B3%E3%82%99.png?fileID=2800000&amp;guid=d51e60fa46c6c4c40b1dfa9133eb7fb7&amp;type=3#ヘリオスロゴ" scale-mode="ScaleToFit" style="align-self: flex-end; flex-direction: column; -unity-text-align: upper-right; right: auto; justify-content: flex-end; align-content: flex-end; position: relative; flex-basis: auto; align-items: flex-end; margin-left: auto; min-height: 100%; min-width: auto; flex-shrink: 0; background-position-x: right 0; flex-grow: 0; background-size: 100% 100%; aspect-ratio: auto; width: auto; height: 100%; max-height: 100%; max-width: 75%; padding-left: 10%;"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="BackgroundCenter" picking-mode="Ignore" style="flex-grow: 1;">
+            <ui:VisualElement name="GameOverElements" enabled="true" picking-mode="Ignore" style="flex-grow: 1; justify-content: space-around; align-self: center; align-content: center; display: flex; visibility: hidden; opacity: 1; background-color: rgba(130, 130, 130, 0.502);">
+                <ui:Label text="Game Over&#10;" name="GameOverLabel" enabled="true" style="-unity-text-align: middle-center; align-content: center; justify-content: center; align-self: center; align-items: center; -unity-font-style: bold; font-size: 32px; background-color: rgba(0, 0, 0, 0); color: rgb(255, 0, 0); flex-grow: 2;"/>
+                <ui:VisualElement name="ScoreElements" style="flex-grow: 1;">
+                    <ui:Label text="Your score is..." name="ScoreLabel" style="-unity-text-align: middle-center; align-self: center; align-content: center; font-size: 16px; padding-bottom: 0; margin-bottom: 0;"/>
+                    <ui:Label text="0" name="ScoreNumLabel" style="-unity-text-align: upper-center; margin-top: 0; padding-top: 0; align-self: center; align-content: center; font-size: 32px;"/>
+                </ui:VisualElement>
+                <ui:Button text="Retry?" name="RetryButton" style="align-self: center; align-content: center; font-size: 24px; background-color: rgba(255, 255, 255, 0); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0;"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="BackgroundBottom" style="flex-grow: initial; width: 100%; height: 5%; background-color: rgb(255, 255, 255); align-content: center; background-image: url(&quot;project://database/Assets/UI/Background.png?fileID=2800000&amp;guid=a73bf73b2090d475b918dd7d194707c6&amp;type=3#Background&quot;); background-size: 100% 300%;"/>
+    </ui:VisualElement>
+</ui:UXML>

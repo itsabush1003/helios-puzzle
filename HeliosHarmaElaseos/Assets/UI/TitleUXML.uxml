@@ -1,0 +1,19 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="Background" style="flex-grow: 1; justify-content: flex-start;">
+        <ui:Image name="HeaderImage" source="project://database/Assets/UI/Background.png?fileID=2800000&amp;guid=a73bf73b2090d475b918dd7d194707c6&amp;type=3#Background" scale-mode="StretchToFill" uv="0,0,1,0.5" style="height: 10%; background-size: 100% 100%;"/>
+        <ui:Image source="project://database/Assets/%E3%83%98%E3%83%AA%E3%82%AA%E3%82%B9%E3%83%AD%E3%82%B3%E3%82%99.png?fileID=2800000&amp;guid=d51e60fa46c6c4c40b1dfa9133eb7fb7&amp;type=3#ヘリオスロゴ" name="LogoImage" scale-mode="StretchToFill" style="align-self: center; height: 50%;"/>
+        <ui:VisualElement name="TutorialBackground" style="flex-grow: 1; display: none; visibility: visible;">
+            <ui:Button text="Tutorial" name="TutorialButton" enabled="false" style="border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0); border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0); font-size: 16px;"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="DifficultyBackground" style="flex-grow: 1; flex-direction: row; justify-content: space-around; display: none;">
+            <ui:Button text="Easy" name="EasyButton" style="border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; background-color: rgba(0, 0, 0, 0); font-size: 16px;"/>
+            <ui:Button text="Normal" name="NormalButton" style="border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; background-color: rgba(0, 0, 0, 0); font-size: 16px;"/>
+            <ui:Button text="Hard" name="HardButton" style="border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; background-color: rgba(0, 0, 0, 0); font-size: 16px;"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="EndlessBackground" style="flex-grow: 1; justify-content: flex-start; display: none;">
+            <ui:Button text="Endless Mode" name="EndlessButton" style="font-size: 16px; background-color: rgba(0, 0, 0, 0); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); color: rgb(25, 25, 25); display: flex;"/>
+        </ui:VisualElement>
+        <ui:Button text="Press Start" name="TemporalPlayButton" style="font-size: 24px; color: rgb(255, 255, 255); background-color: rgba(0, 0, 0, 0); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; flex-grow: 5; opacity: 1;"/>
+        <ui:Image name="FooterImage" source="project://database/Assets/UI/Background.png?fileID=2800000&amp;guid=a73bf73b2090d475b918dd7d194707c6&amp;type=3#Background" scale-mode="StretchToFill" uv="0,0,1,0.5" style="height: 10%;"/>
+    </ui:VisualElement>
+</ui:UXML>

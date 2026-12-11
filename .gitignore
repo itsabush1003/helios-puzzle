@@ -1,0 +1,65 @@
+# Unity generated directories
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emory[Cc]aptures/
+[Rr]ecordings/
+[Uu][Ii][Ee]lements[Ss]chema
+[Ss]ysinfo.txt
+
+# Unity packages from Asset Store
+[Aa]ssets/Fast_Mobile_Star
+
+# Unity / IDE generated files
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.unityproj
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.DotSettings.user
+
+# VS Code
+.vscode/
+
+# Gradle and Android build output
+.gradle/
+gradle-app.setting
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Crash reports
+sysinfo.txt
+crashlytics-build.properties
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
