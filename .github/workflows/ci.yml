@@ -1,0 +1,189 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - develop
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  skip-duplicate-push:
+    name: Skip push when a pull request is open
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        name: Check for an open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            open_pr_count=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --state open --json isCrossRepository --jq '[.[] | select(.isCrossRepository == false)] | length')
+            if [ "$open_pr_count" -gt 0 ]; then
+              echo "run=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "run=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  editmode-tests:
+    name: EditMode tests
+    needs: skip-duplicate-push
+    if: needs.skip-duplicate-push.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run EditMode tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: HeliosHarmaElaseos
+          testMode: editmode
+          checkName: EditMode tests
+
+  detect-playmode-tests:
+    name: Detect PlayMode tests
+    needs: skip-duplicate-push
+    if: needs.skip-duplicate-push.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      found: ${{ steps.detect.outputs.found }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: detect
+        name: Check for PlayMode test sources
+        shell: bash
+        run: |
+          test_dir="HeliosHarmaElaseos/Assets/Scripts/Tests/Player"
+          if [ -d "$test_dir" ] && find "$test_dir" -type f -name '*.cs' -print -quit | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  playmode-tests:
+    name: PlayMode tests
+    needs:
+      - skip-duplicate-push
+      - detect-playmode-tests
+    if: >-
+      needs.skip-duplicate-push.outputs.run == 'true' &&
+      needs.detect-playmode-tests.outputs.found == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run PlayMode tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: HeliosHarmaElaseos
+          testMode: playmode
+          checkName: PlayMode tests
+
+  main-branch-source:
+    name: Main branch source
+    needs: skip-duplicate-push
+    if: >-
+      needs.skip-duplicate-push.outputs.run == 'true' &&
+      github.event_name == 'pull_request' &&
+      github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require PRs to main to come from develop
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ "$SOURCE_BRANCH" != "develop" ] || [ "$SOURCE_REPOSITORY" != "$TARGET_REPOSITORY" ]; then
+            echo "Pull requests into main must come from this repository's develop branch."
+            exit 1
+          fi
+
+  build-mobile:
+    name: Build mobile (${{ matrix.targetPlatform }})
+    needs:
+      - skip-duplicate-push
+      - editmode-tests
+      - detect-playmode-tests
+      - playmode-tests
+      - main-branch-source
+    if: >-
+      always() &&
+      needs.skip-duplicate-push.outputs.run == 'true' &&
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' ||
+       github.event_name == 'workflow_dispatch') &&
+      needs.editmode-tests.result == 'success' &&
+      needs.detect-playmode-tests.result == 'success' &&
+      (needs.playmode-tests.result == 'success' || needs.playmode-tests.result == 'skipped') &&
+      (needs.main-branch-source.result == 'success' || needs.main-branch-source.result == 'skipped')
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - targetPlatform: Android
+            runner: ubuntu-latest
+          - targetPlatform: iOS
+            runner: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build ${{ matrix.targetPlatform }}
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: HeliosHarmaElaseos
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildName: HeliosHarmaElaseos
+          buildMethod: SetupAutomation.Run
+          buildsPath: build
+          androidExportType: androidPackage
+          cliVersion: v0.1.79
+      - name: Verify build output
+        env:
+          TARGET_PLATFORM: ${{ matrix.targetPlatform }}
+        run: |
+          if [ "$TARGET_PLATFORM" = "Android" ]; then
+            find build -type f -name '*.apk' -print -quit | grep -q .
+          else
+            find build -type d -name '*.xcodeproj' -print -quit | grep -q .
+          fi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: main-${{ matrix.targetPlatform }}-${{ github.sha }}
+          path: build
+          if-no-files-found: error
+          retention-days: 7
