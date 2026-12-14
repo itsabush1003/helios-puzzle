@@ -3,7 +3,7 @@
 [![CI](https://github.com/itsabush1003/helios-puzzle/actions/workflows/ci.yml/badge.svg)](https://github.com/itsabush1003/helios-puzzle/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![C#](https://img.shields.io/badge/C%23-239120?style=flat&logo=cs&logoColor=white)](https://dotnet.microsoft.com/ja-jp/languages/csharp)
-[![Unity](https://img.shields.io/badge/Unity-FFFFFF?style=flat&logo=unity&logoColor=black)]
+[![Unity](https://img.shields.io/badge/Unity-FFFFFF?style=flat&logo=unity&logoColor=black)](https://unity.com)
 
 > ギリシャ神話と現実の物理現象をベースにした太陽モチーフのシンプルな一人用パズルゲーム
 
@@ -46,6 +46,8 @@
 ### 前提条件
 
 - Unity >= 6000.3.0
+- Fast Mobile Sun == 1.0
+  - 要事前ダウンロード（[リンク](https://assetstore.unity.com/packages/vfx/fast-mobile-sun-176779#description)） 
 
 ### セットアップ
 
@@ -54,14 +56,8 @@
 git clone https://github.com/itsabush1003/helios-puzzle.git
 cd helios-puzzle
 
-# Unityでプロジェクトを起動
-unity -projectPath HeliosHarmaElaseos
-
-# 必要なAssetをインポート
-unity assetlibrary import fast-mobile-sun-176779
-
-# TitleSceneを開く
-unity -projectPath HeliosHarmaElaseos -executeMethod CommandLineSceneRunner.OpenAndPlayTitleScene
+# Assetの準備をしてTitleSceneを開く
+unity -projectPath HeliosHarmaElaseos -executeMethod SetupAutomation.Run
 ```
 
 プレイボタンでゲームを始めることができる
