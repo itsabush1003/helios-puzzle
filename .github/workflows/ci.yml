@@ -18,6 +18,9 @@ permissions:
   contents: read
   pull-requests: read
 
+env:
+  UNITY_PROJECT_DIR: HeliosHarmaElaseos
+
 jobs:
   skip-duplicate-push:
     name: Skip push when a pull request is open
@@ -51,7 +54,7 @@ jobs:
       contents: read
       checks: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Run EditMode tests
         uses: game-ci/unity-test-runner@v4
         env:
@@ -59,7 +62,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          projectPath: HeliosHarmaElaseos
+          projectPath: ${{ env.UNITY_PROJECT_DIR }}
           testMode: editmode
           checkName: EditMode tests
 
@@ -71,12 +74,12 @@ jobs:
     outputs:
       found: ${{ steps.detect.outputs.found }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - id: detect
         name: Check for PlayMode test sources
         shell: bash
         run: |
-          test_dir="HeliosHarmaElaseos/Assets/Scripts/Tests/Player"
+          test_dir="${{ env.UNITY_PROJECT_DIR }}/Assets/Scripts/Tests/Player"
           if [ -d "$test_dir" ] && find "$test_dir" -type f -name '*.cs' -print -quit | grep -q .; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
@@ -97,7 +100,7 @@ jobs:
       contents: read
       checks: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Run PlayMode tests
         uses: game-ci/unity-test-runner@v4
         env:
@@ -105,7 +108,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          projectPath: HeliosHarmaElaseos
+          projectPath: ${{ env.UNITY_PROJECT_DIR }}
           testMode: playmode
           checkName: PlayMode tests
 
@@ -146,44 +149,66 @@ jobs:
       needs.detect-playmode-tests.result == 'success' &&
       (needs.playmode-tests.result == 'success' || needs.playmode-tests.result == 'skipped') &&
       (needs.main-branch-source.result == 'success' || needs.main-branch-source.result == 'skipped')
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         include:
           - targetPlatform: Android
-            runner: ubuntu-latest
           - targetPlatform: iOS
-            runner: macos-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+      - name: Cache unitypackage
+        id: cache-pkg
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.UNITY_PROJECT_DIR }}/TempAssets
+          key: external-unitypackage-v1
+      - name: Download unitypackage from external storage
+        if: steps.cache-pkg.outputs.cache-hit != 'true'
+        env:
+          SUN_ASSET_URL: ${{ secrets.PRIVATE_SUN_ASSET_URL }}
+        shell: bash
+        run: |
+          mkdir -p ${{ env.UNITY_PROJECT_DIR }}/TempAssets
+          curl -fSL "${{ env.SUN_ASSET_URL }}" -o "${{ env.UNITY_PROJECT_DIR }}/TempAssets/Fast Mobile Sun.unitypackage"
+      - name: Cache Library Directory
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.UNITY_PROJECT_DIR }}/Library
+          key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-${{ matrix.targetPlatform }}-
+            Library-
       - name: Build ${{ matrix.targetPlatform }}
         uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          projectPath: HeliosHarmaElaseos
+          projectPath: ${{ env.UNITY_PROJECT_DIR }}
           targetPlatform: ${{ matrix.targetPlatform }}
-          buildName: HeliosHarmaElaseos
-          buildMethod: SetupAutomation.Run
-          buildsPath: build
+          buildName: ${{ env.UNITY_PROJECT_DIR }}
+          buildMethod: SetupAutomation.BuildWithSetup
+          buildsPath: ${{ env.UNITY_PROJECT_DIR }}/build
+          customParameters: -packagePath TempAssets
+          manualExit: true
           androidExportType: androidPackage
+          androidVersionCode: 1
           cliVersion: v0.1.79
       - name: Verify build output
         env:
           TARGET_PLATFORM: ${{ matrix.targetPlatform }}
         run: |
           if [ "$TARGET_PLATFORM" = "Android" ]; then
-            find build -type f -name '*.apk' -print -quit | grep -q .
+            find ${{ env.UNITY_PROJECT_DIR }}/build -type f -name '*.apk' -print -quit | grep -q .
           else
-            find build -type d -name '*.xcodeproj' -print -quit | grep -q .
+            find ${{ env.UNITY_PROJECT_DIR }}/build -type d -name '*.xcodeproj' -print -quit | grep -q .
           fi
       - uses: actions/upload-artifact@v6
         with:
           name: main-${{ matrix.targetPlatform }}-${{ github.sha }}
-          path: build
+          path: ${{ env.UNITY_PROJECT_DIR }}/build
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
