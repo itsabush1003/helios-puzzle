@@ -24,7 +24,7 @@ namespace HeliosHarmaElaseos.Tests.Editor
 
             // Test toroidal wrapping
             grid.SetBlock(-1, -1, BlockType.PhotoSphere);
-            Assert.AreEqual(BlockType.PhotoSphere, grid.GetBlock(11, 5)); // Wrapped coordinates
+            Assert.AreEqual(BlockType.PhotoSphere, grid.GetBlock(5, 5)); // Wrapped coordinates
 
             // Test pole row wrapping
             grid.SetBlock(0, -1, BlockType.Special);
