@@ -158,18 +158,33 @@ jobs:
             runner: macos-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Cache unitypackage
+        id: cache-pkg
+        uses: actions/cache@v4
+        with:
+          path: HeliosHarmaElaseos/TempAssets
+          key: external-unitypackage-v1
+      - name: Download unitypackage from external storage
+        if: steps.cache-pkg.outputs.cache-hit != 'true'
+        env:
+          SUN_ASSET_URL: ${{ secrets.PRIVATE_SUN_ASSET_URL }}
+        shell: bash
+        run: |
+          mkdir -p HeliosHarmaElaseos/TempAssets
+          curl -fSL "${{ env.SUN_ASSET_URL }}" -o "HeliosHarmaElaseos/TempAssets/Fast Mobile Sun.unitypackage"
       - name: Build ${{ matrix.targetPlatform }}
         uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: HeliosHarmaElaseos
           targetPlatform: ${{ matrix.targetPlatform }}
           buildName: HeliosHarmaElaseos
-          buildMethod: SetupAutomation.Run
+          buildMethod: SetupAutomation.BuildWithSetup
           buildsPath: build
+          customParameters: -packagePath TempAssets
+          manualExit: true
           androidExportType: androidPackage
           cliVersion: v0.1.79
       - name: Verify build output
