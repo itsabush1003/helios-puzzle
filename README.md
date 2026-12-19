@@ -72,6 +72,16 @@ unity -runTests -projectPath HeliosHarmaElaseos -batchmode -testPlatform EditMod
 unity -runTests -projectPath HeliosHarmaElaseos -batchmode -testPlatform PlayMode
 ```
 
+## GitHub Actions
+
+The `CI` workflow runs EditMode tests on every branch push and on pull requests targeting `develop` or `main`. It builds Android and iOS in parallel for pull requests to `main` and pushes to `main`. Pull requests to `main` must originate from this repository's `develop` branch. In repository branch rules, require `EditMode tests` on both `develop` and `main`; also require `Main branch source`, `Build mobile (Android)`, and `Build mobile (iOS)` on `main`, and require pull requests so direct pushes cannot bypass the source-branch check.
+
+PlayMode tests are currently absent. Add their test sources under `HeliosHarmaElaseos/Assets/Scripts/Tests/PlayMode` and configure them as a Unity Test Framework test assembly; the workflow will then run them. Require the `PlayMode tests` check on both `develop` and `main` when these tests are introduced.
+
+Before running Unity jobs, add a valid Unity license XML as the repository Actions secret `UNITY_LICENSE`. Each push to `main` must complete both mobile builds. To publish a GitHub Release, update `bundleVersion` in `HeliosHarmaElaseos/ProjectSettings/ProjectSettings.asset`, push a matching `vMAJOR.MINOR.PATCH` tag that points to a commit on `main`, and the `Release` workflow will publish an Android APK and a zipped iOS Xcode project. These artifacts are unsigned and are not configured for store submission.
+
+The `Fast Mobile Sun` Asset Store package is not included in the repository. The workflows do not download or redistribute it; provision it according to its license if a build requires the package's assets.
+
 ## デモ
 
 **ライブデモ**: 準備中
