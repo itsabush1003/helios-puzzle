@@ -212,3 +212,34 @@ jobs:
           path: ${{ env.UNITY_PROJECT_DIR }}/build
           if-no-files-found: error
           retention-days: 1
+  ios-archive:
+    name: Make Archive for iOS
+    needs: build-mobile
+    if: always() && !cancelled() && needs.build-mobile.result != 'skipped'
+    runs-on: macos-latest
+    steps:
+      - name: Download Xcode project
+        uses: actions/download-artifact@v7
+        with:
+          name: main-iOS-${{ github.sha }}
+          path: build
+
+      - name: Archive unsigned
+        run: |
+          mkdir -p out &&
+          xcodebuild archive \
+            -project build/iOS/Unity-iPhone.xcodeproj \
+            -scheme Unity-iPhone \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath out/${{ env.UNITY_PROJECT_DIR }}.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload unsigned xcarchive
+        uses: actions/upload-artifact@v6
+        with:
+          name: ios-xcarchive
+          path: out/${{ env.UNITY_PROJECT_DIR }}.xcarchive
+
