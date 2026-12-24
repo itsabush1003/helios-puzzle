@@ -12,7 +12,10 @@
 [Ss]ysinfo.txt
 
 # Unity packages from Asset Store
-[Aa]ssets/Fast_Mobile_Star
+[Aa]ssets/Fast_Mobile_Star/
+
+# Place of external assets at ci
+[Tt]emp[Aa]ssets/
 
 # Unity / IDE generated files
 *.pidb
